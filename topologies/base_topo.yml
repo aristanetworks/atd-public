@@ -57,7 +57,7 @@ topologies:
               disk: 300
               image: atd-alma-dual-datacenter-c2024-3-1-bare-ceos-20250115-cvp
             branch: nested/2024.3
-            orderable: true
+            orderable: false
             eos:
               - 4.35.0F
               - 4.34.3M
