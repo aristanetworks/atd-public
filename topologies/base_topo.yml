@@ -168,7 +168,7 @@ topologies:
               cpu: 22
               ram: 48
               disk: 60
-              image: atd-alma-dual-datacenter-c2026-2-1-bare-ceos-20261207-eos	
+              image: atd-alma-dual-datacenter-c2026-2-1-bare-ceos-20261207-eos
             resources_cvp:
               cpu: 36
               ram: 60
