@@ -280,6 +280,10 @@ services:
     restart: "unless-stopped"
 networks:
   atd_nginx:
+    ipam:
+      config:
+        # Keep code-server's Docker subnet distinct from Containerlab's default mgmt network.
+        - subnet: 172.31.0.0/24
 volumes:
   # atd_labguides:
   atd_http:

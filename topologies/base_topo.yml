@@ -1089,3 +1089,36 @@ topologies:
     access: admin
     disable_links: []
     labguides: self
+containerlab:
+  dev:
+    machine_family: n2
+    cpu: 8
+    ram: 16
+    disk: 100
+    image: atd-containerlab-alma-9-20261209
+    topologies:
+      campus:
+        cpu: 24
+        ram: 48
+      dual-datacenter:
+        cpu: 32
+        ram: 64
+      unified:
+        cpu: 48
+        ram: 96
+  prod:
+    machine_family: n2
+    cpu: 8
+    ram: 16
+    disk: 100
+    image: atd-containerlab-alma-9-20261209
+    topologies:
+      campus:
+        cpu: 24
+        ram: 48
+      dual-datacenter:
+        cpu: 32
+        ram: 64
+      unified:
+        cpu: 48
+        ram: 96
