@@ -3,4 +3,735 @@ cvp_cpu: 32
 cvp_ram: 52
 cvp_nodes: 1
 veos_cpu: 1
+nodes:
+  - s1-spine1:
+      mac: 00:1c:73:c0:c6:10
+      ip_addr: 192.168.0.10
+      neighbors:
+        - neighborDevice: s1-spine2
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s1-spine2
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s1-leaf1
+          neighborPort: Ethernet2
+          port: Ethernet2
+        - neighborDevice: s1-leaf2
+          neighborPort: Ethernet2
+          port: Ethernet3
+        - neighborDevice: s1-leaf3
+          neighborPort: Ethernet2
+          port: Ethernet4
+        - neighborDevice: s1-leaf4
+          neighborPort: Ethernet2
+          port: Ethernet5
+        - neighborDevice: s1-brdr1
+          neighborPort: Ethernet2
+          port: Ethernet7
+        - neighborDevice: s1-brdr2
+          neighborPort: Ethernet2
+          port: Ethernet8
+  - s1-spine2:
+      mac: 00:1c:73:c0:c6:11
+      ip_addr: 192.168.0.11
+      neighbors:
+        - neighborDevice: s1-spine1
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s1-spine1
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s1-leaf1
+          neighborPort: Ethernet3
+          port: Ethernet2
+        - neighborDevice: s1-leaf2
+          neighborPort: Ethernet3
+          port: Ethernet3
+        - neighborDevice: s1-leaf3
+          neighborPort: Ethernet3
+          port: Ethernet4
+        - neighborDevice: s1-leaf4
+          neighborPort: Ethernet3
+          port: Ethernet5
+        - neighborDevice: s1-brdr1
+          neighborPort: Ethernet3
+          port: Ethernet7
+        - neighborDevice: s1-brdr2
+          neighborPort: Ethernet3
+          port: Ethernet8
+  - s1-leaf1:
+      mac: 00:1c:73:c0:c6:12
+      ip_addr: 192.168.0.12
+      neighbors:
+        - neighborDevice: s1-spine1
+          neighborPort: Ethernet2
+          port: Ethernet2
+        - neighborDevice: s1-spine2
+          neighborPort: Ethernet2
+          port: Ethernet3
+        - neighborDevice: s1-leaf2
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s1-leaf2
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s1-host1
+          neighborPort: Ethernet1
+          port: Ethernet4
+  - s1-leaf2:
+      mac: 00:1c:73:c0:c6:13
+      ip_addr: 192.168.0.13
+      neighbors:
+        - neighborDevice: s1-spine1
+          neighborPort: Ethernet3
+          port: Ethernet2
+        - neighborDevice: s1-spine2
+          neighborPort: Ethernet3
+          port: Ethernet3
+        - neighborDevice: s1-leaf1
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s1-leaf1
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s1-host1
+          neighborPort: Ethernet2
+          port: Ethernet4
+  - s1-leaf3:
+      mac: 00:1c:73:c0:c6:14
+      ip_addr: 192.168.0.14
+      neighbors:
+        - neighborDevice: s1-spine1
+          neighborPort: Ethernet4
+          port: Ethernet2
+        - neighborDevice: s1-spine2
+          neighborPort: Ethernet4
+          port: Ethernet3
+        - neighborDevice: s1-leaf4
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s1-leaf4
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s1-host2
+          neighborPort: Ethernet1
+          port: Ethernet4
+  - s1-leaf4:
+      mac: 00:1c:73:c0:c6:15
+      ip_addr: 192.168.0.15
+      neighbors:
+        - neighborDevice: s1-spine1
+          neighborPort: Ethernet5
+          port: Ethernet2
+        - neighborDevice: s1-spine2
+          neighborPort: Ethernet5
+          port: Ethernet3
+        - neighborDevice: s1-leaf3
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s1-leaf3
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s1-host2
+          neighborPort: Ethernet2
+          port: Ethernet4
+  - s1-host1:
+      mac: 00:1c:73:c0:c6:16
+      ip_addr: 192.168.0.16
+      neighbors:
+        - neighborDevice: s1-leaf1
+          neighborPort: Ethernet4
+          port: Ethernet1
+        - neighborDevice: s1-leaf2
+          neighborPort: Ethernet4
+          port: Ethernet2
+  - s1-host2:
+      mac: 00:1c:73:c0:c6:17
+      ip_addr: 192.168.0.17
+      neighbors:
+        - neighborDevice: s1-leaf3
+          neighborPort: Ethernet4
+          port: Ethernet1
+        - neighborDevice: s1-leaf4
+          neighborPort: Ethernet4
+          port: Ethernet2
+  - s1-brdr1:
+      mac: 00:1c:73:c0:c1:00
+      ip_addr: 192.168.0.100
+      neighbors:
+        - neighborDevice: s1-spine1
+          neighborPort: Ethernet7
+          port: Ethernet2
+        - neighborDevice: s1-spine2
+          neighborPort: Ethernet7
+          port: Ethernet3
+        - neighborDevice: s1-brdr2
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s1-brdr2
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: core-1
+          neighborPort: Ethernet2
+          port: Ethernet4
+        - neighborDevice: core-2
+          neighborPort: Ethernet2
+          port: Ethernet5
+  - s1-brdr2:
+      mac: 00:1c:73:c0:c1:01
+      ip_addr: 192.168.0.101
+      neighbors:
+        - neighborDevice: s1-spine1
+          neighborPort: Ethernet8
+          port: Ethernet2
+        - neighborDevice: s1-spine2
+          neighborPort: Ethernet8
+          port: Ethernet3
+        - neighborDevice: s1-brdr1
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s1-brdr1
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: core-1
+          neighborPort: Ethernet3
+          port: Ethernet4
+        - neighborDevice: core-2
+          neighborPort: Ethernet3
+          port: Ethernet5
+  - s2-spine1:
+      mac: 00:1c:73:c0:c6:20
+      ip_addr: 192.168.0.20
+      neighbors:
+        - neighborDevice: s2-spine2
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s2-spine2
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s2-leaf1
+          neighborPort: Ethernet2
+          port: Ethernet2
+        - neighborDevice: s2-leaf2
+          neighborPort: Ethernet2
+          port: Ethernet3
+        - neighborDevice: s2-leaf3
+          neighborPort: Ethernet2
+          port: Ethernet4
+        - neighborDevice: s2-leaf4
+          neighborPort: Ethernet2
+          port: Ethernet5
+        - neighborDevice: s2-brdr1
+          neighborPort: Ethernet2
+          port: Ethernet7
+        - neighborDevice: s2-brdr2
+          neighborPort: Ethernet2
+          port: Ethernet8
+  - s2-spine2:
+      mac: 00:1c:73:c0:c6:21
+      ip_addr: 192.168.0.21
+      neighbors:
+        - neighborDevice: s2-spine1
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s2-spine1
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s2-leaf1
+          neighborPort: Ethernet3
+          port: Ethernet2
+        - neighborDevice: s2-leaf2
+          neighborPort: Ethernet3
+          port: Ethernet3
+        - neighborDevice: s2-leaf3
+          neighborPort: Ethernet3
+          port: Ethernet4
+        - neighborDevice: s2-leaf4
+          neighborPort: Ethernet3
+          port: Ethernet5
+        - neighborDevice: s2-brdr1
+          neighborPort: Ethernet3
+          port: Ethernet7
+        - neighborDevice: s2-brdr2
+          neighborPort: Ethernet3
+          port: Ethernet8
+  - s2-leaf1:
+      mac: 00:1c:73:c0:c6:22
+      ip_addr: 192.168.0.22
+      neighbors:
+        - neighborDevice: s2-spine1
+          neighborPort: Ethernet2
+          port: Ethernet2
+        - neighborDevice: s2-spine2
+          neighborPort: Ethernet2
+          port: Ethernet3
+        - neighborDevice: s2-leaf2
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s2-leaf2
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s2-host1
+          neighborPort: Ethernet1
+          port: Ethernet4
+  - s2-leaf2:
+      mac: 00:1c:73:c0:c6:23
+      ip_addr: 192.168.0.23
+      neighbors:
+        - neighborDevice: s2-spine1
+          neighborPort: Ethernet3
+          port: Ethernet2
+        - neighborDevice: s2-spine2
+          neighborPort: Ethernet3
+          port: Ethernet3
+        - neighborDevice: s2-leaf1
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s2-leaf1
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s2-host1
+          neighborPort: Ethernet2
+          port: Ethernet4
+  - s2-leaf3:
+      mac: 00:1c:73:c0:c6:24
+      ip_addr: 192.168.0.24
+      neighbors:
+        - neighborDevice: s2-spine1
+          neighborPort: Ethernet4
+          port: Ethernet2
+        - neighborDevice: s2-spine2
+          neighborPort: Ethernet4
+          port: Ethernet3
+        - neighborDevice: s2-leaf4
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s2-leaf4
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s2-host2
+          neighborPort: Ethernet1
+          port: Ethernet4
+  - s2-leaf4:
+      mac: 00:1c:73:c0:c6:25
+      ip_addr: 192.168.0.25
+      neighbors:
+        - neighborDevice: s2-spine1
+          neighborPort: Ethernet5
+          port: Ethernet2
+        - neighborDevice: s2-spine2
+          neighborPort: Ethernet5
+          port: Ethernet3
+        - neighborDevice: s2-leaf3
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s2-leaf3
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s2-host2
+          neighborPort: Ethernet2
+          port: Ethernet4
+  - s2-host1:
+      mac: 00:1c:73:c0:c6:26
+      ip_addr: 192.168.0.26
+      neighbors:
+        - neighborDevice: s2-leaf1
+          neighborPort: Ethernet4
+          port: Ethernet1
+        - neighborDevice: s2-leaf2
+          neighborPort: Ethernet4
+          port: Ethernet2
+  - s2-host2:
+      mac: 00:1c:73:c0:c6:27
+      ip_addr: 192.168.0.27
+      neighbors:
+        - neighborDevice: s2-leaf3
+          neighborPort: Ethernet4
+          port: Ethernet1
+        - neighborDevice: s2-leaf4
+          neighborPort: Ethernet4
+          port: Ethernet2
+  - s2-brdr1:
+      mac: 00:1c:73:c0:c2:00
+      ip_addr: 192.168.0.200
+      neighbors:
+        - neighborDevice: s2-spine1
+          neighborPort: Ethernet7
+          port: Ethernet2
+        - neighborDevice: s2-spine2
+          neighborPort: Ethernet7
+          port: Ethernet3
+        - neighborDevice: s2-brdr2
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s2-brdr2
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: core-1
+          neighborPort: Ethernet4
+          port: Ethernet4
+        - neighborDevice: core-2
+          neighborPort: Ethernet4
+          port: Ethernet5
+  - s2-brdr2:
+      mac: 00:1c:73:c0:c2:01
+      ip_addr: 192.168.0.201
+      neighbors:
+        - neighborDevice: s2-spine1
+          neighborPort: Ethernet8
+          port: Ethernet2
+        - neighborDevice: s2-spine2
+          neighborPort: Ethernet8
+          port: Ethernet3
+        - neighborDevice: s2-brdr1
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: s2-brdr1
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: core-1
+          neighborPort: Ethernet5
+          port: Ethernet4
+        - neighborDevice: core-2
+          neighborPort: Ethernet5
+          port: Ethernet5
+  - core-1:
+      mac: 00:1c:73:c0:c3:01
+      ip_addr: 192.168.0.102
+      neighbors:
+        - neighborDevice: core-2
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: core-2
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s1-brdr1
+          neighborPort: Ethernet4
+          port: Ethernet2
+        - neighborDevice: s1-brdr2
+          neighborPort: Ethernet4
+          port: Ethernet3
+        - neighborDevice: s2-brdr1
+          neighborPort: Ethernet4
+          port: Ethernet4
+        - neighborDevice: s2-brdr2
+          neighborPort: Ethernet4
+          port: Ethernet5
+        - neighborDevice: router-1
+          neighborPort: Ethernet5
+          port: Ethernet7
+        - neighborDevice: router-2
+          neighborPort: Ethernet5
+          port: Ethernet8
+  - core-2:
+      mac: 00:1c:73:c0:c3:02
+      ip_addr: 192.168.0.103
+      neighbors:
+        - neighborDevice: core-1
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: core-1
+          neighborPort: Ethernet6
+          port: Ethernet6
+        - neighborDevice: s1-brdr1
+          neighborPort: Ethernet5
+          port: Ethernet2
+        - neighborDevice: s1-brdr2
+          neighborPort: Ethernet5
+          port: Ethernet3
+        - neighborDevice: s2-brdr1
+          neighborPort: Ethernet5
+          port: Ethernet4
+        - neighborDevice: s2-brdr2
+          neighborPort: Ethernet5
+          port: Ethernet5
+        - neighborDevice: router-1
+          neighborPort: Ethernet6
+          port: Ethernet7
+        - neighborDevice: router-2
+          neighborPort: Ethernet6
+          port: Ethernet8
+  - router-1:
+      mac: 00:1c:73:b0:c6:01
+      ip_addr: 192.168.0.30
+      neighbors:
+        - neighborDevice: core-1
+          neighborPort: Ethernet7
+          port: Ethernet5
+        - neighborDevice: core-2
+          neighborPort: Ethernet7
+          port: Ethernet6
+        - neighborDevice: spine-1
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: spine-2
+          neighborPort: Ethernet1
+          port: Ethernet2
+        - neighborDevice: router-2
+          neighborPort: Ethernet3
+          port: Ethernet3
+        - neighborDevice: router-2
+          neighborPort: Ethernet4
+          port: Ethernet4
+  - router-2:
+      mac: 00:1c:73:b1:c6:01
+      ip_addr: 192.168.0.31
+      neighbors:
+        - neighborDevice: core-1
+          neighborPort: Ethernet8
+          port: Ethernet5
+        - neighborDevice: core-2
+          neighborPort: Ethernet8
+          port: Ethernet6
+        - neighborDevice: router-1
+          neighborPort: Ethernet3
+          port: Ethernet3
+        - neighborDevice: router-1
+          neighborPort: Ethernet4
+          port: Ethernet4
+        - neighborDevice: spine-1
+          neighborPort: Ethernet2
+          port: Ethernet1
+        - neighborDevice: spine-2
+          neighborPort: Ethernet2
+          port: Ethernet2
+  - spine-1:
+      mac: 00:1c:73:b2:c6:01
+      ip_addr: 192.168.0.32
+      neighbors:
+        - neighborDevice: router-1
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: router-2
+          neighborPort: Ethernet1
+          port: Ethernet2
+        - neighborDevice: spine-2
+          neighborPort: Ethernet49/1
+          port: Ethernet49/1
+        - neighborDevice: spine-2
+          neighborPort: Ethernet50/1
+          port: Ethernet50/1
+        - neighborDevice: leaf-1a
+          neighborPort: Ethernet49
+          port: Ethernet3
+        - neighborDevice: leaf-2a
+          neighborPort: Ethernet1/1
+          port: Ethernet4
+        - neighborDevice: leaf-3a
+          neighborPort: Ethernet49
+          port: Ethernet5
+        - neighborDevice: leaf-3b
+          neighborPort: Ethernet49
+          port: Ethernet6
+  - spine-2:
+      mac: 00:1c:73:b3:c6:01
+      ip_addr: 192.168.0.33
+      neighbors:
+        - neighborDevice: router-1
+          neighborPort: Ethernet2
+          port: Ethernet1
+        - neighborDevice: router-2
+          neighborPort: Ethernet2
+          port: Ethernet2
+        - neighborDevice: spine-1
+          neighborPort: Ethernet49/1
+          port: Ethernet49/1
+        - neighborDevice: spine-1
+          neighborPort: Ethernet50/1
+          port: Ethernet50/1
+        - neighborDevice: leaf-1b
+          neighborPort: Ethernet49
+          port: Ethernet3
+        - neighborDevice: leaf-2a
+          neighborPort: Ethernet2/1
+          port: Ethernet4
+        - neighborDevice: leaf-3a
+          neighborPort: Ethernet50
+          port: Ethernet5
+        - neighborDevice: leaf-3b
+          neighborPort: Ethernet50
+          port: Ethernet6
+  - leaf-1a:
+      mac: 00:1c:73:b4:c6:01
+      ip_addr: 192.168.0.34
+      neighbors:
+        - neighborDevice: spine-1
+          neighborPort: Ethernet3
+          port: Ethernet49
+        - neighborDevice: leaf-1b
+          neighborPort: Ethernet47
+          port: Ethernet47
+        - neighborDevice: leaf-1b
+          neighborPort: Ethernet48
+          port: Ethernet48
+        - neighborDevice: host-1
+          neighborPort: Ethernet1
+          port: Ethernet1
+  - leaf-1b:
+      mac: 00:1c:73:b5:c6:01
+      ip_addr: 192.168.0.35
+      neighbors:
+        - neighborDevice: spine-2
+          neighborPort: Ethernet3
+          port: Ethernet49
+        - neighborDevice: leaf-1a
+          neighborPort: Ethernet47
+          port: Ethernet47
+        - neighborDevice: leaf-1a
+          neighborPort: Ethernet48
+          port: Ethernet48
+        - neighborDevice: host-2
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: host-1
+          neighborPort: Ethernet2
+          port: Ethernet2
+  - leaf-2a:
+      mac: 00:1c:73:b6:c6:01
+      ip_addr: 192.168.0.36
+      neighbors:
+        - neighborDevice: spine-1
+          neighborPort: Ethernet4
+          port: Ethernet1/1
+        - neighborDevice: spine-2
+          neighborPort: Ethernet4
+          port: Ethernet2/1
+        - neighborDevice: host-3
+          neighborPort: Ethernet1
+          port: Ethernet3/1
+  - leaf-3a:
+      mac: 00:1c:73:b7:c6:01
+      ip_addr: 192.168.0.37
+      neighbors:
+        - neighborDevice: spine-1
+          neighborPort: Ethernet5
+          port: Ethernet49
+        - neighborDevice: spine-2
+          neighborPort: Ethernet5
+          port: Ethernet50
+        - neighborDevice: leaf-3b
+          neighborPort: Ethernet47
+          port: Ethernet47
+        - neighborDevice: leaf-3b
+          neighborPort: Ethernet48
+          port: Ethernet48
+        - neighborDevice: member-leaf-3c
+          neighborPort: Ethernet49
+          port: Ethernet51
+        - neighborDevice: member-leaf-3d
+          neighborPort: Ethernet49
+          port: Ethernet52
+        - neighborDevice: member-leaf-3e
+          neighborPort: Ethernet49
+          port: Ethernet53/1
+  - leaf-3b:
+      mac: 00:1c:73:b8:c6:01
+      ip_addr: 192.168.0.38
+      neighbors:
+        - neighborDevice: spine-1
+          neighborPort: Ethernet6
+          port: Ethernet49
+        - neighborDevice: spine-2
+          neighborPort: Ethernet6
+          port: Ethernet50
+        - neighborDevice: leaf-3a
+          neighborPort: Ethernet47
+          port: Ethernet47
+        - neighborDevice: leaf-3a
+          neighborPort: Ethernet48
+          port: Ethernet48
+        - neighborDevice: member-leaf-3c
+          neighborPort: Ethernet50
+          port: Ethernet51
+        - neighborDevice: member-leaf-3d
+          neighborPort: Ethernet50
+          port: Ethernet52
+        - neighborDevice: member-leaf-3e
+          neighborPort: Ethernet50
+          port: Ethernet53/1
+  - member-leaf-3c:
+      mac: 00:1c:73:b9:c6:01
+      ip_addr: 192.168.0.39
+      neighbors:
+        - neighborDevice: leaf-3a
+          neighborPort: Ethernet51
+          port: Ethernet49
+        - neighborDevice: leaf-3b
+          neighborPort: Ethernet51
+          port: Ethernet50
+        - neighborDevice: host-4
+          neighborPort: Ethernet1
+          port: Ethernet1
+  - member-leaf-3d:
+      mac: 00:1c:73:c0:c6:01
+      ip_addr: 192.168.0.40
+      neighbors:
+        - neighborDevice: leaf-3a
+          neighborPort: Ethernet52
+          port: Ethernet49
+        - neighborDevice: leaf-3b
+          neighborPort: Ethernet52
+          port: Ethernet50
+        - neighborDevice: host-5
+          neighborPort: Ethernet1
+          port: Ethernet1
+  - member-leaf-3e:
+      mac: 00:1c:73:c1:c6:01
+      ip_addr: 192.168.0.41
+      neighbors:
+        - neighborDevice: leaf-3a
+          neighborPort: Ethernet53/1
+          port: Ethernet49
+        - neighborDevice: leaf-3b
+          neighborPort: Ethernet53/1
+          port: Ethernet50
+        - neighborDevice: host-6
+          neighborPort: Ethernet1
+          port: Ethernet1
+  - host-1:
+      mac: 00:1c:73:c2:c6:01
+      ip_addr: 192.168.0.42
+      neighbors:
+        - neighborDevice: leaf-1a
+          neighborPort: Ethernet1
+          port: Ethernet1
+        - neighborDevice: leaf-1b
+          neighborPort: Ethernet2
+          port: Ethernet2
+  - host-2:
+      mac: 00:1c:73:c3:c6:01
+      ip_addr: 192.168.0.43
+      neighbors:
+        - neighborDevice: leaf-1b
+          neighborPort: Ethernet1
+          port: Ethernet1
+  - host-3:
+      mac: 00:1c:73:c4:c6:01
+      ip_addr: 192.168.0.44
+      neighbors:
+        - neighborDevice: leaf-2a
+          neighborPort: Ethernet3/1
+          port: Ethernet1
+  - host-4:
+      mac: 00:1c:73:c5:c6:01
+      ip_addr: 192.168.0.45
+      neighbors:
+        - neighborDevice: member-leaf-3c
+          neighborPort: Ethernet1
+          port: Ethernet1
+  - host-5:
+      mac: 00:1c:73:c6:c6:01
+      ip_addr: 192.168.0.46
+      neighbors:
+        - neighborDevice: member-leaf-3d
+          neighborPort: Ethernet1
+          port: Ethernet1
+  - host-6:
+      mac: 00:1c:73:c7:c6:01
+      ip_addr: 192.168.0.47
+      neighbors:
+        - neighborDevice: member-leaf-3e
+          neighborPort: Ethernet1
+          port: Ethernet1
 additional_ssh_nodes:
