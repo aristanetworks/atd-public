@@ -21,10 +21,11 @@ topologies:
             branch: nested/2024.3
             orderable: true
             eos:
+              - 4.36.0.1F
+              - 4.35.4M
+              - 4.35.1F
               - 4.35.0F
               - 4.34.3M
-              - 4.33.0F
-              - 4.32.2F
     desc: 'Unified ATD Topology combining Dual DC and Campus'
     name: 'Unified'
     title: 'Unified Lab'
