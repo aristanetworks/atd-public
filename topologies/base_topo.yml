@@ -18,7 +18,7 @@ topologies:
               ram: 36
               disk: 300
               image: atd-alma-unified-c2026-3-0-1-ceos-20261209-cvp
-            branch: nested/2024.3
+            branch: nested/2026.3
             orderable: true
             eos:
               - 4.35.0F
