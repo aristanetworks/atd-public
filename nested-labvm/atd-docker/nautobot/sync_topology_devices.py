@@ -11,7 +11,6 @@ from pathlib import Path
 import yaml
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
-from django.utils.text import slugify
 from nautobot.dcim.models import (
     Device,
     DeviceType,
@@ -84,7 +83,7 @@ def load_topology_nodes(topology, eos_type):
 def ensure_status(content_types):
     status, _ = Status.objects.get_or_create(
         name=ACTIVE_STATUS,
-        defaults={"slug": slugify(ACTIVE_STATUS), "color": "4caf50"},
+        defaults={"color": "4caf50"},
     )
     status.content_types.add(*content_types)
     return status
@@ -93,7 +92,7 @@ def ensure_status(content_types):
 def ensure_role(name, content_type):
     role, _ = Role.objects.get_or_create(
         name=name,
-        defaults={"slug": slugify(name), "color": "2196f3"},
+        defaults={"color": "2196f3"},
     )
     role.content_types.add(content_type)
     return role
@@ -102,7 +101,7 @@ def ensure_role(name, content_type):
 def ensure_location(topology, status, device_content_type):
     location_type, _ = LocationType.objects.get_or_create(
         name="ATD Lab",
-        defaults={"slug": "atd-lab", "nestable": False},
+        defaults={"nestable": False},
     )
     location_type.content_types.add(device_content_type)
     location, _ = Location.objects.get_or_create(
@@ -119,13 +118,11 @@ def ensure_location(topology, status, device_content_type):
 def ensure_device_type(manufacturer_name, model):
     manufacturer, _ = Manufacturer.objects.get_or_create(
         name=manufacturer_name,
-        defaults={"slug": slugify(manufacturer_name)},
     )
     device_type, _ = DeviceType.objects.get_or_create(
         manufacturer=manufacturer,
         model=model,
         defaults={
-            "slug": slugify(model),
             "u_height": 1,
             "is_full_depth": False,
         },
@@ -156,7 +153,6 @@ def sync_devices(topology, eos_type):
     location = ensure_location(topology, status, device_content_type)
     tag, _ = Tag.objects.get_or_create(
         name=DEVICE_TAG,
-        defaults={"slug": slugify(DEVICE_TAG)},
     )
     tag.content_types.add(device_content_type)
     namespace, _ = Namespace.objects.get_or_create(
