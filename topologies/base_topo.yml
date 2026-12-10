@@ -31,6 +31,8 @@ topologies:
     name: 'Unified'
     title: 'Unified Lab'
     access: standard
+    disable_links: ["pdf"]
+    labguides: https://labguides.testdrive.arista.com
   dual-datacenter:
     dev:
       ceos:
