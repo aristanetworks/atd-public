@@ -1,5 +1,30 @@
 ---
 topologies:
+  unified:
+    dev:
+      ceos:
+        cpu: 32
+        ram: 54
+        cvp:
+          2026.3.0.1:
+            schema: 2
+            resources_eos:
+              cpu: 72
+              ram: 96
+              disk: 100
+              image: atd-alma-unified-c2026-3-0-1-ceos-20261209-eos
+            resources_cvp:
+              cpu: 28
+              ram: 36
+              disk: 300
+              image: atd-alma-unified-c2026-3-0-1-ceos-20261209-cvp
+            branch: nested/2024.3
+            orderable: false
+            eos:
+              - 4.35.0F
+              - 4.34.3M
+              - 4.33.0F
+              - 4.32.2F
   dual-datacenter:
     dev:
       ceos:
