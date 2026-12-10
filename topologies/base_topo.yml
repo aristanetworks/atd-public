@@ -1,5 +1,35 @@
 ---
 topologies:
+  unified:
+    dev:
+      ceos:
+        cpu: 32
+        ram: 54
+        cvp:
+          2026.3.0.1:
+            schema: 2
+            resources_eos:
+              cpu: 72
+              ram: 96
+              disk: 100
+              image: atd-alma-unified-c2026-3-0-1-ceos-20261209-eos
+            resources_cvp:
+              cpu: 28
+              ram: 36
+              disk: 300
+              image: atd-alma-unified-c2026-3-0-1-ceos-20261209-cvp
+            branch: nested/2026.3
+            orderable: true
+            eos:
+              - 4.36.0.1F
+              - 4.35.4M
+              - 4.35.1F
+              - 4.35.0F
+              - 4.34.3M
+    desc: 'Unified ATD Topology combining Dual DC and Campus'
+    name: 'Unified'
+    title: 'Unified Lab'
+    access: standard
   dual-datacenter:
     dev:
       ceos:
