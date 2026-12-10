@@ -20,7 +20,7 @@ from nautobot.dcim.models import (
     Manufacturer,
 )
 from nautobot.extras.models import Role, Status, Tag
-from nautobot.ipam.models import IPAddress, Namespace
+from nautobot.ipam.models import IPAddress, Namespace, Prefix
 
 
 SUPPORTED_TOPOLOGIES = {"campus", "dual-datacenter", "unified"}
@@ -139,14 +139,31 @@ def normalize_management_ip(value):
     return str(ipaddress.ip_interface(value))
 
 
+def ensure_management_prefix(namespace, address, status):
+    network = ipaddress.ip_interface(address).network
+    prefix, _ = Prefix.objects.get_or_create(
+        prefix=str(network),
+        namespace=namespace,
+        defaults={"status": status, "type": "network"},
+    )
+    return prefix
+
+
 def sync_devices(topology, eos_type):
     nodes = load_topology_nodes(topology, eos_type)
     device_content_type = ContentType.objects.get_for_model(Device)
     interface_content_type = ContentType.objects.get_for_model(Interface)
     ip_content_type = ContentType.objects.get_for_model(IPAddress)
+    prefix_content_type = ContentType.objects.get_for_model(Prefix)
     location_content_type = ContentType.objects.get_for_model(Location)
     status = ensure_status(
-        [device_content_type, interface_content_type, ip_content_type, location_content_type]
+        [
+            device_content_type,
+            interface_content_type,
+            ip_content_type,
+            prefix_content_type,
+            location_content_type,
+        ]
     )
     network_role = ensure_role("ATD Network Device", device_content_type)
     host_role = ensure_role("ATD Host", device_content_type)
@@ -214,6 +231,7 @@ def sync_devices(topology, eos_type):
             address = normalize_management_ip(node.get("ip_addr"))
             if not address:
                 continue
+            ensure_management_prefix(namespace, address, status)
             ip_address, _ = IPAddress.objects.get_or_create(
                 address=address,
                 namespace=namespace,
