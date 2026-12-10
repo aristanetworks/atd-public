@@ -81,6 +81,10 @@ export AtGD=$(id -g atdadmin)
 
 docker compose up -d --remove-orphans --force-recreate
 
+if ! bash /opt/atd/nested-labvm/services/nautobotSync/syncTopologyDevices.sh "$TOPO" "$EOS_TYPE"; then
+    echo "Warning: Nautobot topology sync failed for $TOPO."
+fi
+
 echo 'y' | docker image prune
 
 systemctl restart sshd
