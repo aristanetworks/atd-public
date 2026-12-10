@@ -25,6 +25,10 @@ topologies:
               - 4.34.3M
               - 4.33.0F
               - 4.32.2F
+    desc: 'Unified ATD Topology combining Dual DC and Campus'
+    name: 'Unified'
+    title: 'Unified Lab'
+    access: standard
   dual-datacenter:
     dev:
       ceos:
