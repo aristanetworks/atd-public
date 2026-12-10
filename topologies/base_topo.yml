@@ -21,6 +21,7 @@ topologies:
             branch: nested/2026.3
             orderable: true
             eos:
+              - 4.37.0F
               - 4.36.0.1F
               - 4.35.4M
               - 4.35.1F
