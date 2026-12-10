@@ -20,7 +20,7 @@ from nautobot.dcim.models import (
     Manufacturer,
 )
 from nautobot.extras.models import Role, Status, Tag
-from nautobot.ipam.models import IPAddress, Namespace, Prefix
+from nautobot.ipam.models import IPAddress, IPAddressToInterface, Namespace, Prefix
 
 
 SUPPORTED_TOPOLOGIES = {"campus", "dual-datacenter", "unified"}
@@ -237,14 +237,35 @@ def sync_devices(topology, eos_type):
                 namespace=namespace,
                 defaults={"status": status, "type": "host"},
             )
-            assigned_interface = ip_address.assigned_object
-            if assigned_interface and assigned_interface.pk != interface.pk:
+            conflicting_assignment = (
+                IPAddressToInterface.objects.filter(ip_address=ip_address)
+                .exclude(interface=interface)
+                .select_related("interface__device", "vm_interface__virtual_machine")
+                .first()
+            )
+            if conflicting_assignment:
+                if conflicting_assignment.interface_id:
+                    assigned_to = (
+                        f"{conflicting_assignment.interface.device.name}:"
+                        f"{conflicting_assignment.interface.name}"
+                    )
+                else:
+                    assigned_to = (
+                        f"{conflicting_assignment.vm_interface.virtual_machine.name}:"
+                        f"{conflicting_assignment.vm_interface.name}"
+                    )
                 raise ValueError(
-                    f"Management IP {address} is already assigned to "
-                    f"{assigned_interface.device.name}:{assigned_interface.name}"
+                    f"Management IP {address} is already assigned to {assigned_to}"
                 )
-            ip_address.assigned_object = interface
-            ip_address.save()
+            assignment = IPAddressToInterface.objects.filter(
+                ip_address=ip_address,
+                interface=interface,
+            ).first()
+            if assignment is None:
+                interface.add_ip_addresses(ip_address, is_primary=True)
+            elif not assignment.is_primary:
+                assignment.is_primary = True
+                assignment.validated_save()
             if device.primary_ip4_id != ip_address.id:
                 device.primary_ip4 = ip_address
                 device.save(update_fields=["primary_ip4"])
