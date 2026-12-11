@@ -17,12 +17,10 @@ SITE_FILES = {
     "Site 1": {
         "fabric": REPO_ROOT / "sites/site_1/group_vars/SITE1_FABRIC.yml",
         "inventory": REPO_ROOT / "sites/site_1/inventory.yml",
-        "group_prefix": "S1_",
     },
     "Site 2": {
         "fabric": REPO_ROOT / "sites/site_2/group_vars/SITE2_FABRIC.yml",
         "inventory": REPO_ROOT / "sites/site_2/inventory.yml",
-        "group_prefix": "S2_",
     },
 }
 DEVICE_FIELDS = ("avd_node_group", "avd_node_id", "avd_bgp_as")
@@ -173,12 +171,6 @@ def device_candidates(api, sites):
         group_name = str(values["avd_node_group"]).strip()
         if not name or not group_name:
             raise ValueError("Every exported device needs a name and AVD node group.")
-        prefix = SITE_FILES[site_name]["group_prefix"]
-        if not group_name.startswith(prefix):
-            raise ValueError(
-                f"Device {name} is in {site_name} but avd_node_group {group_name!r} "
-                f"must start with {prefix!r}."
-            )
         primary_ip = primary_ipv4_address(api, device)
         candidates[site_name].append(
             {

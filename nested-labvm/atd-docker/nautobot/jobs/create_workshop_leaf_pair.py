@@ -17,13 +17,11 @@ EOS_TYPE_CHOICES = (("veos", "vEOS"), ("ceos", "cEOS"))
 SITE_DATA = {
     "1": {
         "site_name": "Site 1",
-        "group_prefix": "S1_",
         "spine1": "s1-spine1",
         "spine2": "s1-spine2",
     },
     "2": {
         "site_name": "Site 2",
-        "group_prefix": "S2_",
         "spine1": "s2-spine1",
         "spine2": "s2-spine2",
     },
@@ -261,11 +259,6 @@ class CreateWorkshopLeafPair(Job):
 
         management_interface_name = "Management0" if eos_type == "ceos" else "Management1"
         avd_node_group = avd_node_group.strip()
-        if not avd_node_group.startswith(site_data["group_prefix"]):
-            raise ValueError(
-                f"AVD node group must start with {site_data['group_prefix']!r} for "
-                f"{site_data['site_name']}."
-            )
         if not leaf1_name.strip() or not leaf2_name.strip():
             raise ValueError("Enter a name for each leaf.")
         if leaf1_name.strip() == leaf2_name.strip():

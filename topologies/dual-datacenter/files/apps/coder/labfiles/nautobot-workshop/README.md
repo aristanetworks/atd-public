@@ -163,6 +163,10 @@ For the existing workshop examples, use:
 | Site 1 | `s1-leaf3` / `192.168.0.14/24` | `s1-leaf4` / `192.168.0.15/24` | `S1_RACK2` | `3`, `4` | `65102` |
 | Site 2 | `s2-leaf3` / `192.168.0.24/24` | `s2-leaf4` / `192.168.0.25/24` | `S2_RACK2` | `3`, `4` | `65202` |
 
+AVD node group names are entered as-is; they do not need a site-specific prefix. Use the
+same group name for both leaves in the pair, and choose a name that does not already exist
+in that site's AVD fabric file.
+
 The peer-port defaults match the topology: the first leaf connects to Ethernet4 on both
 spines, and the second leaf connects to Ethernet5 on both spines. Change them in the form
 if the site's cabling differs. The Job creates the leaf devices and their management and
