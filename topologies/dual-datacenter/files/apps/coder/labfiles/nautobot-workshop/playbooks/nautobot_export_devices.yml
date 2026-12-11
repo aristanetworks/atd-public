@@ -1,0 +1,16 @@
+---
+- name: Export workshop leaf devices from Nautobot into the AVD fabric files
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Refresh Nautobot-managed AVD node groups and inventory entries
+      ansible.builtin.command:
+        argv:
+          - python3
+          - scripts/nautobot_devices.py
+          - export
+      args:
+        chdir: "{{ playbook_dir }}/.."
+      changed_when: true

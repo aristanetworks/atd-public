@@ -1,0 +1,28 @@
+---
+SITE2:
+  children:
+    CVP:
+      hosts:
+        cvp:
+    SITE2_FABRIC:
+      children:
+        SITE2_SPINES:
+          hosts:
+            s2-spine1:
+            s2-spine2:
+        SITE2_LEAFS:
+          hosts:
+            s2-leaf1:
+            s2-leaf2:
+            s2-brdr1:
+            s2-brdr2:
+            # BEGIN NAUTOBOT MANAGED DEVICES
+            # END NAUTOBOT MANAGED DEVICES
+    SITE2_NETWORK_SERVICES:
+      children:
+        SITE2_SPINES:
+        SITE2_LEAFS:
+    SITE2_CONNECTED_ENDPOINTS:
+      children:
+        SITE2_SPINES:
+        SITE2_LEAFS:

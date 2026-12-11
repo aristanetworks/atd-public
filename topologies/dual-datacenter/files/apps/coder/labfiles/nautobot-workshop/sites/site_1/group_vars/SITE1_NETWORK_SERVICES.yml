@@ -1,0 +1,14 @@
+---
+tenants:
+  - name: S1_FABRIC
+    mac_vrf_vni_base: 10000
+    vrfs:
+      - name: OVERLAY
+        vrf_vni: 10
+        svis:
+          - id: 10
+            name: 'Ten'
+            enabled: true
+            ip_address_virtual: 10.10.10.1/24
+          # BEGIN NAUTOBOT MANAGED SVIS: OVERLAY
+          # END NAUTOBOT MANAGED SVIS: OVERLAY
