@@ -6,7 +6,7 @@ steps:
     'uilanding/.']
 substitutions:
   _GCLOUD_PROJECT: beta-atds
-  _VERSION: "0.1"
+  _VERSION: "3.1.1"
 images: [
   'us.gcr.io/${_GCLOUD_PROJECT}/atddocker_uilanding:${_VERSION}',
 ]
