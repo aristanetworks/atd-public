@@ -386,7 +386,7 @@ SECRET_KEY = os.getenv("NAUTOBOT_SECRET_KEY", "7@qf-kj$z83ey%cwrs#=wmx&38jo287lq
 
 # Directory where Jobs can be discovered.
 #
-# JOBS_ROOT = os.getenv("NAUTOBOT_JOBS_ROOT", os.path.join(NAUTOBOT_ROOT, "jobs").rstrip("/"))
+JOBS_ROOT = os.path.join(os.path.dirname(os.path.realpath(__file__)), "jobs")
 
 # Log Nautobot deprecation warnings. Note that this setting is ignored (deprecation logs always enabled) if DEBUG = True
 #
