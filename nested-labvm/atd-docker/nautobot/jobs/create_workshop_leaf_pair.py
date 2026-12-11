@@ -176,8 +176,8 @@ class CreateWorkshopLeafPair(Job):
     class Meta:
         name = "Create ATD Workshop Leaf Pair"
         description = (
-            "Create leaf3 and leaf4, assign management IPs as primary, add their "
-            "interfaces, and cable the pair into the selected site."
+            "Add a leaf pair to the selected site, configure management and data "
+            "interfaces, set primary IP addresses, and create the required cables."
         )
 
     def run(self, site_number, eos_type):
