@@ -195,9 +195,11 @@ make nautobot-export-devices
 
 The exporter writes new node groups into the marked section at the end of each site's
 `*_FABRIC.yml` file and adds their names to the `SITE*_LEAFS` Ansible inventory group. It
-generates `uplink_switch_interfaces` from the Nautobot cable endpoints. Re-run the command
-after changing the new devices, their AVD custom fields, or their cabling. The managed
-sections reflect the current Nautobot devices that have all three AVD custom fields set.
+generates `uplink_switch_interfaces` from the Nautobot cable endpoints. Node groups are
+ordered by descending highest AVD node ID, so newer pairs with higher IDs appear first;
+nodes within each pair remain in ascending ID order. Re-run the command after changing
+the new devices, their AVD custom fields, or their cabling. The managed sections reflect
+the current Nautobot devices that have all three AVD custom fields set.
 
 ### 9. Build both sites
 
