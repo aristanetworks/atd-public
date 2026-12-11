@@ -223,6 +223,7 @@ services:
     env_file:
       - ./nautobot/nbot-local.env
     volumes:
+      - "/opt/atd:/opt/atd:ro"
       - /opt/atd/nested-labvm/atd-docker/nautobot/nautobot_config.py:/opt/atd/nested-labvm/atd-docker/nautobot/nautobot_config.py:ro
     depends_on:
       - "nautobot"
@@ -249,6 +250,7 @@ services:
       retries: 3
       test: ["CMD", "nautobot-server", "health_check"]
     volumes:
+      - "/opt/atd:/opt/atd:ro"
       - /opt/atd/nested-labvm/atd-docker/nautobot/nautobot_config.py:/opt/atd/nested-labvm/atd-docker/nautobot/nautobot_config.py:ro
     depends_on:
       - "nautobot"
