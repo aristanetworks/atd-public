@@ -69,6 +69,21 @@ def ensure_device(site, name, device_type, role, status):
     return device, created
 
 
+def format_custom_field_value(field_name, value, field_types):
+    """Format a custom field value according to its configured Nautobot type."""
+    field_type = field_types[field_name]
+    if field_name == "avd_node_group" and field_type != "text":
+        raise ValueError("Device custom field avd_node_group must be configured as Text.")
+    if field_type == "text":
+        return str(value)
+    if field_type == "integer":
+        return int(value)
+    raise ValueError(
+        f"Device custom field {field_name} must be Text or Integer; "
+        f"it is configured as {field_type!r}."
+    )
+
+
 def ensure_management_address(device, interface, address, namespace, status):
     ip_interface = ipaddress.ip_interface(address)
     prefix, _ = Prefix.objects.get_or_create(
@@ -263,18 +278,17 @@ class CreateWorkshopLeafPair(Job):
 
         device_content_type = ContentType.objects.get_for_model(Device)
         required_custom_fields = {"avd_node_group", "avd_node_id", "avd_bgp_as"}
-        configured_custom_fields = set(
+        configured_custom_fields = dict(
             CustomField.objects.filter(content_types=device_content_type).values_list(
-                "key", flat=True
+                "key", "type"
             )
         )
-        missing_custom_fields = sorted(required_custom_fields - configured_custom_fields)
+        missing_custom_fields = sorted(required_custom_fields - configured_custom_fields.keys())
         if missing_custom_fields:
             raise ValueError(
                 "Create these Device custom fields before running the Job: "
                 + ", ".join(missing_custom_fields)
             )
-
         management_interface_name = "Management0" if eos_type == "ceos" else "Management1"
         avd_node_group = avd_node_group.strip()
         if not leaf1_name.strip() or not leaf2_name.strip():
@@ -300,6 +314,14 @@ class CreateWorkshopLeafPair(Job):
             raise ValueError("The two leaves must have different AVD node IDs.")
         if avd_bgp_as < 1:
             raise ValueError("AVD BGP AS must be a positive integer.")
+        custom_field_values = {
+            "avd_node_group": format_custom_field_value(
+                "avd_node_group", avd_node_group, configured_custom_fields
+            ),
+            "avd_bgp_as": format_custom_field_value(
+                "avd_bgp_as", avd_bgp_as, configured_custom_fields
+            ),
+        }
         uplink_peer_ports = (
             leaf1_spine1_port.strip(),
             leaf1_spine2_port.strip(),
@@ -350,9 +372,10 @@ class CreateWorkshopLeafPair(Job):
                     created_devices.append(device.name)
                 device.custom_field_data.update(
                     {
-                        "avd_node_group": avd_node_group,
-                        "avd_node_id": leaf["id"],
-                        "avd_bgp_as": avd_bgp_as,
+                        **custom_field_values,
+                        "avd_node_id": format_custom_field_value(
+                            "avd_node_id", leaf["id"], configured_custom_fields
+                        ),
                     }
                 )
                 device.validated_save()

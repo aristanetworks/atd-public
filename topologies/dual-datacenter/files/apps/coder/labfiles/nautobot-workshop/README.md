@@ -142,6 +142,9 @@ Create these custom fields on Nautobot devices (`dcim | Device`):
 | `avd_node_id` | AVD Node ID | Integer |
 | `avd_bgp_as` | AVD BGP AS | Integer |
 
+The Job reads the configured custom field types. It accepts Text or Integer for the node ID
+and BGP AS fields, so existing Text fields do not need to be recreated.
+
 The device exporter uses Nautobot's device name and primary IPv4 address. It reads the
 new leaf's uplink interfaces from Nautobot cables, ordering them according to the site's
 existing `uplink_switches` and `uplink_interfaces` defaults. Each node group must contain
