@@ -251,8 +251,11 @@ def sync_devices(topology, eos_type):
     ]
     links = load_topology_links(topology, eos_type)
     node_names = {str(node["name"]) for node in nodes}
+    # Keep a topology link when either endpoint is managed. That creates an
+    # unconnected interface stub on seeded devices for links to workshop-excluded
+    # nodes, so users can cable the new device in Nautobot later.
     links = [
-        link for link in links if link[0][0] in node_names and link[1][0] in node_names
+        link for link in links if link[0][0] in node_names or link[1][0] in node_names
     ]
     device_content_type = ContentType.objects.get_for_model(Device)
     interface_content_type = ContentType.objects.get_for_model(Interface)
@@ -403,7 +406,12 @@ def sync_devices(topology, eos_type):
         interfaces_by_endpoint = {}
         interfaces_created = 0
         for device_name, interface_name in sorted(
-            {endpoint for link in links for endpoint in link}
+            {
+                endpoint
+                for link in links
+                for endpoint in link
+                if endpoint[0] in node_names
+            }
         ):
             device = devices_by_name[device_name]
             interface, was_created = Interface.objects.get_or_create(
@@ -420,6 +428,8 @@ def sync_devices(topology, eos_type):
 
         cables_created = 0
         for endpoint_a, endpoint_b in links:
+            if endpoint_a[0] not in devices_by_name or endpoint_b[0] not in devices_by_name:
+                continue
             interface_a = interfaces_by_endpoint[endpoint_a]
             interface_b = interfaces_by_endpoint[endpoint_b]
             existing_cable = Cable.objects.filter(
