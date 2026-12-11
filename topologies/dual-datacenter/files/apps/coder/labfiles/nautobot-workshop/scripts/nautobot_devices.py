@@ -370,7 +370,11 @@ def site_node_groups(site_name, nodes, device_records, all_pairs):
         grouped.setdefault(node["node_group"], []).append(node)
 
     rendered_groups = []
-    for group_name, members in sorted(grouped.items()):
+    for group_name, members in sorted(
+        grouped.items(),
+        key=lambda item: max(member["node_id"] for member in item[1]),
+        reverse=True,
+    ):
         if len(members) != 2:
             raise ValueError(
                 f"AVD node group {group_name} must contain exactly two Nautobot devices; "
