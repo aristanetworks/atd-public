@@ -153,37 +153,10 @@ between those devices.
 
 ### 7. Create a leaf pair with the Nautobot Job
 
-In Nautobot, go to **Jobs → Jobs**, open **Create ATD Workshop Leaf Pair**, and select
-**Run Job**. The Job is enabled automatically when the dual-datacenter topology starts.
-Enter the new pair's names, management IPv4 addresses, AVD node group, node IDs, and BGP
-AS in the form. Choose the site and EOS type to match the topology. The management IPs
-must include a prefix length.
-
-For the existing workshop examples, use:
-
-| Site | First leaf / management IP | Second leaf / management IP | AVD node group | Node IDs | BGP AS |
-| --- | --- | --- | --- | --- | --- |
-| Site 1 | `s1-leaf3` / `192.168.0.14/24` | `s1-leaf4` / `192.168.0.15/24` | `S1_RACK2` | `3`, `4` | `65102` |
-| Site 2 | `s2-leaf3` / `192.168.0.24/24` | `s2-leaf4` / `192.168.0.25/24` | `S2_RACK2` | `3`, `4` | `65202` |
-
-AVD node group names are entered as-is; they do not need a site-specific prefix. Use the
-same group name for both leaves in the pair, and choose a name that does not already exist
-in that site's AVD fabric file.
-
-The peer-port defaults match the topology: the first leaf connects to Ethernet4 on both
-spines, and the second leaf connects to Ethernet5 on both spines. Change them in the form
-if the site's cabling differs. The Job creates the leaf devices and their management and
-data interfaces, assigns each management IP as the device's primary IPv4 address, connects
-the two uplinks from each leaf to the selected site's spines, and cables the leaf pair's
-MLAG links. Set **First MLAG peer-link interface** and **Second MLAG peer-link interface**
-in the form; their defaults are Ethernet1 and Ethernet6. Each selected interface name is
-created on both leaves and cabled between them. Leaf-side uplinks use Ethernet2 and
-Ethernet3. Keep the two MLAG interface names aligned with `mlag_interfaces` in the
-selected site's `SITE*_FABRIC.yml`; the device exporter validates the Nautobot cables
-against those AVD defaults.
-
-The Job does not cable the leaves to a host. Those links are not required by the device
-export; create them separately if the workshop exercise needs host connectivity.
+Use the **Create ATD Workshop Leaf Pair** Job in Nautobot to add the pair, then continue
+with the export in step 8. The Job creates the devices, management and data interfaces,
+primary management IP assignments, spine uplinks, and MLAG cables. Field details and
+example values are in the final section, **Using the leaf-pair Job**.
 
 ### 8. Export devices into the AVD fabric files
 
@@ -209,3 +182,38 @@ Run the existing AVD builds:
 make build-site-1
 make build-site-2
 ```
+
+## Using the leaf-pair Job
+
+The Job is enabled automatically when the dual-datacenter topology starts. In Nautobot,
+go to **Jobs → Jobs**, open **Create ATD Workshop Leaf Pair**, and select **Run Job**.
+Choose the site and EOS type, then enter the two leaf names, management IPv4 addresses
+with prefix lengths, AVD node group, node IDs, and BGP AS.
+
+For the existing workshop examples, use:
+
+| Site | First leaf / management IP | Second leaf / management IP | AVD node group | Node IDs | BGP AS |
+| --- | --- | --- | --- | --- | --- |
+| Site 1 | `s1-leaf3` / `192.168.0.14/24` | `s1-leaf4` / `192.168.0.15/24` | `S1_RACK2` | `3`, `4` | `65102` |
+| Site 2 | `s2-leaf3` / `192.168.0.24/24` | `s2-leaf4` / `192.168.0.25/24` | `S2_RACK2` | `3`, `4` | `65202` |
+
+AVD node group names are entered as-is; they do not need a site-specific prefix. Use the
+same group name for both leaves in the pair, and choose a name that does not already exist
+in that site's AVD fabric file.
+
+The peer-port defaults match the topology: the first leaf connects to Ethernet4 on both
+spines, and the second leaf connects to Ethernet5 on both spines. Change them in the form
+if the site's cabling differs. The Job creates the leaf devices and their management and
+data interfaces, assigns each management IP as the device's primary IPv4 address, and
+connects the two uplinks from each leaf to the selected site's spines. Leaf-side uplinks
+use Ethernet2 and Ethernet3.
+
+Set **First MLAG peer-link interface** and **Second MLAG peer-link interface** in the
+form; their defaults are Ethernet1 and Ethernet6. Each selected interface name is created
+on both leaves and cabled between them. Keep these names aligned with `mlag_interfaces` in
+the selected site's `SITE*_FABRIC.yml`; the device exporter validates the Nautobot cables
+against those AVD defaults.
+
+The Job does not cable the leaves to a host. Those links are not required by the device
+export; create them separately if the workshop exercise needs host connectivity. After
+the Job completes, run `make nautobot-export-devices` as described in step 8.
