@@ -236,9 +236,13 @@ class CreateWorkshopLeafPair(Job):
         status = Status.objects.get(name="Active")
         connected_status = Status.objects.get(name="Connected")
         namespace = Namespace.objects.get(name="Global")
-        manufacturer = Manufacturer.objects.get(name="Arista")
+        manufacturer, _ = Manufacturer.objects.get_or_create(name="Arista")
         model = "ATD vEOS Node" if eos_type == "veos" else "ATD cEOS Node"
-        device_type = DeviceType.objects.get(manufacturer=manufacturer, model=model)
+        device_type, _ = DeviceType.objects.get_or_create(
+            manufacturer=manufacturer,
+            model=model,
+            defaults={"u_height": 1, "is_full_depth": False},
+        )
         role = Role.objects.get(name="ATD Network Device")
 
         device_content_type = ContentType.objects.get_for_model(Device)
