@@ -1,0 +1,15 @@
+---
+- name: Import missing AVD network services into Nautobot
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Create VLANs, SVI prefixes, and location assignments from the site files
+      ansible.builtin.command:
+        argv:
+          - python3
+          - scripts/nautobot_network_services.py
+          - import
+      args:
+        chdir: "{{ playbook_dir }}/.."
