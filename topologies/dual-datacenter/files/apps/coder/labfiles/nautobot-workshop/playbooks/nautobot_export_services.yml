@@ -1,0 +1,15 @@
+---
+- name: Export Nautobot VLANs into the existing AVD network services files
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Refresh only the Nautobot-managed SVI sections
+      ansible.builtin.command:
+        argv:
+          - python3
+          - scripts/nautobot_network_services.py
+          - export
+      args:
+        chdir: "{{ playbook_dir }}/.."
