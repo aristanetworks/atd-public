@@ -21,7 +21,7 @@ from nautobot.dcim.models import (
     LocationType,
     Manufacturer,
 )
-from nautobot.extras.models import Role, Status, Tag
+from nautobot.extras.models import Job, Role, Status, Tag
 from nautobot.ipam.models import IPAddress, IPAddressToInterface, Namespace, Prefix, VLAN
 
 
@@ -462,8 +462,27 @@ def sync_devices(topology, eos_type):
     )
 
 
+def enable_workshop_leaf_pair_job(topology):
+    """Enable the workshop Job in fresh dual-datacenter Nautobot databases."""
+    if topology != "dual-datacenter":
+        return
+    jobs = Job.objects.filter(name="Create ATD Workshop Leaf Pair")
+    if not jobs.exists():
+        print(
+            "ATD workshop leaf-pair Job has not been synchronized yet; "
+            "it remains disabled."
+        )
+        return
+    for job in jobs:
+        if not job.enabled:
+            job.enabled = True
+            job.save(update_fields=["enabled"])
+            print(f"Enabled Nautobot Job: {job.name}")
+
+
 topology = os.environ.get("ATD_TOPOLOGY", "")
 eos_type = os.environ.get("ATD_EOS_TYPE", "veos")
 if not topology:
     raise ValueError("ATD_TOPOLOGY was not provided")
 sync_devices(topology, eos_type)
+enable_workshop_leaf_pair_job(topology)

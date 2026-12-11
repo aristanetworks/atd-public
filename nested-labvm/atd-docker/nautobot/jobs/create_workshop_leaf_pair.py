@@ -5,7 +5,7 @@ import ipaddress
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.db.models import Q
-from nautobot.apps.jobs import ChoiceVar, Job, register_jobs
+from nautobot.apps.jobs import ChoiceVar, IntegerVar, Job, StringVar, register_jobs
 from nautobot.dcim.models import Cable, Device, DeviceType, Interface, Location, Manufacturer
 from nautobot.extras.models import CustomField, Role, Status
 from nautobot.ipam.models import IPAddress, IPAddressToInterface, Namespace, Prefix
@@ -17,23 +17,19 @@ EOS_TYPE_CHOICES = (("veos", "vEOS"), ("ceos", "cEOS"))
 SITE_DATA = {
     "1": {
         "site_name": "Site 1",
-        "prefix": "s1",
-        "node_group": "S1_RACK2",
-        "bgp_as": 65102,
-        "leaf3_ip": "192.168.0.14/24",
-        "leaf4_ip": "192.168.0.15/24",
+        "group_prefix": "S1_",
+        "spine1": "s1-spine1",
+        "spine2": "s1-spine2",
     },
     "2": {
         "site_name": "Site 2",
-        "prefix": "s2",
-        "node_group": "S2_RACK2",
-        "bgp_as": 65202,
-        "leaf3_ip": "192.168.0.24/24",
-        "leaf4_ip": "192.168.0.25/24",
+        "group_prefix": "S2_",
+        "spine1": "s2-spine1",
+        "spine2": "s2-spine2",
     },
 }
 
-DATA_INTERFACE_NAMES = ("Ethernet1", "Ethernet2", "Ethernet3", "Ethernet4", "Ethernet6")
+DATA_INTERFACE_NAMES = ("Ethernet1", "Ethernet2", "Ethernet3", "Ethernet6")
 
 
 def ensure_interface(device, name, interface_type, status):
@@ -163,7 +159,7 @@ class CreateWorkshopLeafPair(Job):
     site_number = ChoiceVar(
         choices=SITE_CHOICES,
         label="Data center site",
-        description="Choose which site's leaf3/leaf4 pair to add.",
+        description="Choose the site where the new leaf pair will be created.",
         default="1",
     )
     eos_type = ChoiceVar(
@@ -172,17 +168,67 @@ class CreateWorkshopLeafPair(Job):
         description="Choose the node type used by this topology.",
         default="veos",
     )
+    leaf1_name = StringVar(label="First leaf name")
+    leaf2_name = StringVar(label="Second leaf name")
+    leaf1_management_ip = StringVar(
+        label="First leaf management IPv4",
+        description="Include the prefix length, for example 192.168.0.14/24.",
+    )
+    leaf2_management_ip = StringVar(
+        label="Second leaf management IPv4",
+        description="Include the prefix length, for example 192.168.0.15/24.",
+    )
+    avd_node_group = StringVar(
+        label="AVD node group",
+        description="For example S1_RACK2 or S2_RACK2.",
+    )
+    leaf1_node_id = IntegerVar(label="First leaf AVD node ID")
+    leaf2_node_id = IntegerVar(label="Second leaf AVD node ID")
+    avd_bgp_as = IntegerVar(label="AVD BGP AS for this pair")
+    leaf1_spine1_port = StringVar(
+        label="Spine1 peer port for first leaf",
+        default="Ethernet4",
+    )
+    leaf1_spine2_port = StringVar(
+        label="Spine2 peer port for first leaf",
+        default="Ethernet4",
+    )
+    leaf2_spine1_port = StringVar(
+        label="Spine1 peer port for second leaf",
+        default="Ethernet5",
+    )
+    leaf2_spine2_port = StringVar(
+        label="Spine2 peer port for second leaf",
+        default="Ethernet5",
+    )
 
     class Meta:
         name = "Create ATD Workshop Leaf Pair"
         description = (
-            "Add a leaf pair to the selected site, configure management and data "
-            "interfaces, set primary IP addresses, and create the required cables."
+            "Add a leaf pair to the selected site. Enter device names, management IPs, "
+            "AVD identifiers, and spine peer ports; the Job creates and connects the "
+            "required Nautobot records. Leaf uplinks use Ethernet2/Ethernet3 and the "
+            "MLAG links use Ethernet1/Ethernet6."
         )
 
-    def run(self, site_number, eos_type):
+    def run(
+        self,
+        site_number,
+        eos_type,
+        leaf1_name,
+        leaf2_name,
+        leaf1_management_ip,
+        leaf2_management_ip,
+        avd_node_group,
+        leaf1_node_id,
+        leaf2_node_id,
+        avd_bgp_as,
+        leaf1_spine1_port,
+        leaf1_spine2_port,
+        leaf2_spine1_port,
+        leaf2_spine2_port,
+    ):
         site_data = SITE_DATA[site_number]
-        prefix = site_data["prefix"]
         location = Location.objects.get(
             name=site_data["site_name"],
             parent__name="dual-datacenter",
@@ -210,26 +256,62 @@ class CreateWorkshopLeafPair(Job):
             )
 
         management_interface_name = "Management0" if eos_type == "ceos" else "Management1"
+        avd_node_group = avd_node_group.strip()
+        if not avd_node_group.startswith(site_data["group_prefix"]):
+            raise ValueError(
+                f"AVD node group must start with {site_data['group_prefix']!r} for "
+                f"{site_data['site_name']}."
+            )
+        if not leaf1_name.strip() or not leaf2_name.strip():
+            raise ValueError("Enter a name for each leaf.")
+        if leaf1_name.strip() == leaf2_name.strip():
+            raise ValueError("Enter two different leaf names.")
+        if not leaf1_management_ip.strip() or not leaf2_management_ip.strip():
+            raise ValueError("Enter a management IPv4 address for each leaf.")
+        try:
+            mgmt_ip1 = ipaddress.ip_interface(leaf1_management_ip.strip())
+            mgmt_ip2 = ipaddress.ip_interface(leaf2_management_ip.strip())
+        except ValueError as error:
+            raise ValueError("Enter each management IP with a valid IPv4 prefix length.") from error
+        if mgmt_ip1.version != 4 or mgmt_ip2.version != 4:
+            raise ValueError("Both management addresses must be IPv4.")
+        if mgmt_ip1 == mgmt_ip2:
+            raise ValueError("The two leaves must have different management IP addresses.")
+        if not avd_node_group:
+            raise ValueError("Enter an AVD node group.")
+        if leaf1_node_id < 1 or leaf2_node_id < 1:
+            raise ValueError("AVD node IDs must be positive integers.")
+        if leaf1_node_id == leaf2_node_id:
+            raise ValueError("The two leaves must have different AVD node IDs.")
+        if avd_bgp_as < 1:
+            raise ValueError("AVD BGP AS must be a positive integer.")
+        uplink_peer_ports = (
+            leaf1_spine1_port.strip(),
+            leaf1_spine2_port.strip(),
+            leaf2_spine1_port.strip(),
+            leaf2_spine2_port.strip(),
+        )
+        if any(not port for port in uplink_peer_ports):
+            raise ValueError("Enter a peer interface for each uplink.")
+
         leaves = [
             {
-                "name": f"{prefix}-leaf3",
-                "id": 3,
-                "mgmt_ip": site_data["leaf3_ip"],
+                "name": leaf1_name.strip(),
+                "id": leaf1_node_id,
+                "mgmt_ip": str(mgmt_ip1),
                 "uplinks": (
-                    ("Ethernet2", f"{prefix}-spine1", "Ethernet4"),
-                    ("Ethernet3", f"{prefix}-spine2", "Ethernet4"),
+                    ("Ethernet2", site_data["spine1"], leaf1_spine1_port.strip()),
+                    ("Ethernet3", site_data["spine2"], leaf1_spine2_port.strip()),
                 ),
-                "host_link": ("Ethernet4", f"{prefix}-host2", "Ethernet1"),
             },
             {
-                "name": f"{prefix}-leaf4",
-                "id": 4,
-                "mgmt_ip": site_data["leaf4_ip"],
+                "name": leaf2_name.strip(),
+                "id": leaf2_node_id,
+                "mgmt_ip": str(mgmt_ip2),
                 "uplinks": (
-                    ("Ethernet2", f"{prefix}-spine1", "Ethernet5"),
-                    ("Ethernet3", f"{prefix}-spine2", "Ethernet5"),
+                    ("Ethernet2", site_data["spine1"], leaf2_spine1_port.strip()),
+                    ("Ethernet3", site_data["spine2"], leaf2_spine2_port.strip()),
                 ),
-                "host_link": ("Ethernet4", f"{prefix}-host2", "Ethernet2"),
             },
         ]
 
@@ -244,9 +326,9 @@ class CreateWorkshopLeafPair(Job):
                     created_devices.append(device.name)
                 device.custom_field_data = {
                     **(device.custom_field_data or {}),
-                    "avd_node_group": site_data["node_group"],
+                    "avd_node_group": avd_node_group,
                     "avd_node_id": leaf["id"],
-                    "avd_bgp_as": site_data["bgp_as"],
+                    "avd_bgp_as": avd_bgp_as,
                 }
                 device.validated_save()
                 leaf_devices[leaf["name"]] = device
@@ -272,7 +354,7 @@ class CreateWorkshopLeafPair(Job):
             cable_interface_content_type = ContentType.objects.get_for_model(Interface)
             for leaf in leaves:
                 local_device = leaf_devices[leaf["name"]]
-                for local_name, remote_name, remote_port in leaf["uplinks"] + (leaf["host_link"],):
+                for local_name, remote_name, remote_port in leaf["uplinks"]:
                     remote_device = Device.objects.get(name=remote_name)
                     remote_interface, was_created = ensure_interface(
                         remote_device,
@@ -291,11 +373,11 @@ class CreateWorkshopLeafPair(Job):
                         )
                     )
 
-            leaf3 = leaf_devices[f"{prefix}-leaf3"]
-            leaf4 = leaf_devices[f"{prefix}-leaf4"]
+            leaf_a = leaf_devices[leaves[0]["name"]]
+            leaf_b = leaf_devices[leaves[1]["name"]]
             for interface_name in ("Ethernet1", "Ethernet6"):
-                interface_a = Interface.objects.get(device=leaf3, name=interface_name)
-                interface_b = Interface.objects.get(device=leaf4, name=interface_name)
+                interface_a = Interface.objects.get(device=leaf_a, name=interface_name)
+                interface_b = Interface.objects.get(device=leaf_b, name=interface_name)
                 created_cables += int(
                     ensure_cable(
                         interface_a,
