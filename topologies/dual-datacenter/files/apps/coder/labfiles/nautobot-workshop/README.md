@@ -172,7 +172,12 @@ spines, and the second leaf connects to Ethernet5 on both spines. Change them in
 if the site's cabling differs. The Job creates the leaf devices and their management and
 data interfaces, assigns each management IP as the device's primary IPv4 address, connects
 the two uplinks from each leaf to the selected site's spines, and cables the leaf pair's
-Ethernet1 and Ethernet6 MLAG links. Leaf-side uplinks use Ethernet2 and Ethernet3.
+MLAG links. Set **First MLAG peer-link interface** and **Second MLAG peer-link interface**
+in the form; their defaults are Ethernet1 and Ethernet6. Each selected interface name is
+created on both leaves and cabled between them. Leaf-side uplinks use Ethernet2 and
+Ethernet3. Keep the two MLAG interface names aligned with `mlag_interfaces` in the
+selected site's `SITE*_FABRIC.yml`; the device exporter validates the Nautobot cables
+against those AVD defaults.
 
 The Job does not cable the leaves to a host. Those links are not required by the device
 export; create them separately if the workshop exercise needs host connectivity.

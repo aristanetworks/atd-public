@@ -27,7 +27,7 @@ SITE_DATA = {
     },
 }
 
-DATA_INTERFACE_NAMES = ("Ethernet1", "Ethernet2", "Ethernet3", "Ethernet6")
+UPLINK_INTERFACE_NAMES = ("Ethernet2", "Ethernet3")
 
 
 def ensure_interface(device, name, interface_type, status):
@@ -199,14 +199,30 @@ class CreateWorkshopLeafPair(Job):
         label="Spine2 peer port for second leaf",
         default="Ethernet5",
     )
+    mlag_interface_1 = StringVar(
+        label="First MLAG peer-link interface",
+        description=(
+            "Created on both leaves and cabled between them; must match the selected "
+            "site's AVD mlag_interfaces defaults."
+        ),
+        default="Ethernet1",
+    )
+    mlag_interface_2 = StringVar(
+        label="Second MLAG peer-link interface",
+        description=(
+            "Created on both leaves and cabled between them; must match the selected "
+            "site's AVD mlag_interfaces defaults."
+        ),
+        default="Ethernet6",
+    )
 
     class Meta:
         name = "Create ATD Workshop Leaf Pair"
         description = (
             "Add a leaf pair to the selected site. Enter device names, management IPs, "
             "AVD identifiers, and spine peer ports; the Job creates and connects the "
-            "required Nautobot records. Leaf uplinks use Ethernet2/Ethernet3 and the "
-            "MLAG links use Ethernet1/Ethernet6."
+            "required Nautobot records. Leaf uplinks use Ethernet2/Ethernet3. Enter the "
+            "two MLAG peer-link interfaces in the form (defaults Ethernet1/Ethernet6)."
         )
 
     def run(
@@ -225,6 +241,8 @@ class CreateWorkshopLeafPair(Job):
         leaf1_spine2_port,
         leaf2_spine1_port,
         leaf2_spine2_port,
+        mlag_interface_1,
+        mlag_interface_2,
     ):
         site_data = SITE_DATA[site_number]
         location = Location.objects.get(
@@ -290,6 +308,15 @@ class CreateWorkshopLeafPair(Job):
         )
         if any(not port for port in uplink_peer_ports):
             raise ValueError("Enter a peer interface for each uplink.")
+        mlag_interfaces = (mlag_interface_1.strip(), mlag_interface_2.strip())
+        if any(not interface_name for interface_name in mlag_interfaces):
+            raise ValueError("Enter both MLAG peer-link interfaces.")
+        if len(set(mlag_interfaces)) != len(mlag_interfaces):
+            raise ValueError("Choose two different MLAG peer-link interfaces.")
+        if set(mlag_interfaces) & set(UPLINK_INTERFACE_NAMES):
+            raise ValueError(
+                "MLAG peer-link interfaces must differ from Ethernet2/Ethernet3 uplinks."
+            )
 
         leaves = [
             {
@@ -321,12 +348,13 @@ class CreateWorkshopLeafPair(Job):
                 device, created = ensure_device(location, leaf["name"], device_type, role, status)
                 if created:
                     created_devices.append(device.name)
-                device.custom_field_data = {
-                    **(device.custom_field_data or {}),
-                    "avd_node_group": avd_node_group,
-                    "avd_node_id": leaf["id"],
-                    "avd_bgp_as": avd_bgp_as,
-                }
+                device.custom_field_data.update(
+                    {
+                        "avd_node_group": avd_node_group,
+                        "avd_node_id": leaf["id"],
+                        "avd_bgp_as": avd_bgp_as,
+                    }
+                )
                 device.validated_save()
                 leaf_devices[leaf["name"]] = device
 
@@ -344,7 +372,7 @@ class CreateWorkshopLeafPair(Job):
                     namespace,
                     status,
                 )
-                for interface_name in DATA_INTERFACE_NAMES:
+                for interface_name in (*UPLINK_INTERFACE_NAMES, *mlag_interfaces):
                     _, was_created = ensure_interface(device, interface_name, "other", status)
                     created_interfaces += int(was_created)
 
@@ -372,7 +400,7 @@ class CreateWorkshopLeafPair(Job):
 
             leaf_a = leaf_devices[leaves[0]["name"]]
             leaf_b = leaf_devices[leaves[1]["name"]]
-            for interface_name in ("Ethernet1", "Ethernet6"):
+            for interface_name in mlag_interfaces:
                 interface_a = Interface.objects.get(device=leaf_a, name=interface_name)
                 interface_b = Interface.objects.get(device=leaf_b, name=interface_name)
                 created_cables += int(
