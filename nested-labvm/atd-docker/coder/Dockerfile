@@ -1,12 +1,12 @@
-FROM ghcr.io/coder/code-server:4.90.1-bookworm
+FROM ghcr.io/coder/code-server:4.150.0-bookworm
 
 # set the environment correctly first, including path
 USER coder
 ENV HOME=/home/coder
 ENV PATH=$PATH:/home/coder/.local/bin
-ENV AVD_VER="4.10.2"
-ENV CVP_VER="3.10.1"
-ENV ANTA_VER="1.0.0"
+ENV AVD_VER="6.4.0"
+ENV CVP_VER="3.12.0"
+ENV ANTA_VER="1.11.0"
 # set args to cleanup installs
 ARG PIP_DISABLE_PIP_VERSION_CHECK=1
 ARG PIP_NO_CACHE_DIR=1
